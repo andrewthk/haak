@@ -1,10 +1,18 @@
-// C:\Projects\haak\src\routes\menus.js
 const express = require('express');
 const router = express.Router();
+const prisma = require('../lib/prisma');
 
-// placeholder; Prisma read comes later
-router.get('/', async (_req, res) => {
-  res.json({ items: [] });
+// GET /api/menus?restaurantId=...
+router.get('/', async (req, res) => {
+  const restaurantId = req.query.restaurantId;
+  if (!restaurantId) return res.status(400).json({ error: 'restaurantId is required' });
+
+  const items = await prisma.menuItem.findMany({
+    where: { restaurantId, active_status: true },
+    orderBy: { name: 'asc' }
+  });
+
+  res.json({ items });
 });
 
 module.exports = router;
