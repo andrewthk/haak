@@ -2,6 +2,8 @@
 const express = require('express');
 const morgan = require('morgan');
 const cors = require('cors');
+const authRouter = require('./routes/auth');
+app.use('/api/auth', authRouter);
 
 const app = express();
 app.use(cors());
