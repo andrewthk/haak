@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Restaurant {
+  id              String     @id @default(cuid())
+  name            String
+  address         String?
+  contact_info    String?
+  logo_url        String?
+  welcome_message String?
+  settings        Json?
+  users           User[]
+  menuItems       MenuItem[]
+  orders          Order[]
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+}
+
+model User {
+  id            String     @id @default(cuid())
+  name          String
+  email         String     @unique
+  password_hash String
+  role          Role
+  restaurant    Restaurant @relation(fields: [restaurantId], references: [id])
+  restaurantId  String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+}
+
+enum Role {
+  admin
+  restaurant_staff
+}
+
+model MenuItem {
+  id            String      @id @default(cuid())
+  name          String
+  description   String?
+  price         Decimal     @db.Decimal(10, 2)
+  dietary_info  Json?
+  image_url     String?
+  active_status Boolean     @default(true)
+  restaurant    Restaurant  @relation(fields: [restaurantId], references: [id])
+  restaurantId  String
+  modifiers     Json?
+  orderItems    OrderItem[]
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+}
+
+model Order {
+  id                String      @id @default(cuid())
+  customer_details  Json
+  delivery_info     Json
+  status            OrderStatus @default(pending)
+  created_at        DateTime    @default(now())
+  locked_at         DateTime?
+  restaurant        Restaurant  @relation(fields: [restaurantId], references: [id])
+  restaurantId      String
+  unique_admin_link String      @unique
+  unique_team_link  String      @unique
+  items             OrderItem[]
+  updatedAt         DateTime    @updatedAt
+}
+
+enum OrderStatus {
+  pending
+  confirmed
+  locked
+  fulfilled
+  cancelled
+}
+
+model OrderItem {
+  id                  String   @id @default(cuid())
+  order               Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId             String
+  menuItem            MenuItem @relation(fields: [menuItemId], references: [id])
+  menuItemId          String
+  person_name         String?
+  modifier_selections Json?
+  notes               String?
+  created_by          String?
+  updated_at          DateTime @updatedAt
+  created_at          DateTime @default(now())
+}

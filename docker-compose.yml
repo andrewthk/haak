@@ -1,0 +1,16 @@
+# C:\Projects\haak\docker-compose.yml
+version: "3.9"
+services:
+  db:
+    image: postgres:16
+    container_name: haak-db
+    environment:
+      POSTGRES_USER: haak
+      POSTGRES_PASSWORD: haakpw
+      POSTGRES_DB: haak_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
