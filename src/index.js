@@ -4,11 +4,13 @@ const morgan = require('morgan');
 const cors = require('cors');
 const authRouter = require('./routes/auth');
 const app = express();
+const linkRouter = require('./routes/order-links');
 app.use(cors());
 app.use(express.json());
 app.use(morgan('dev'));
 app.use('/api/auth', authRouter);
 app.get('/health', (_req, res) => res.json({ ok: true }));
+app.use('/api/order-links', linkRouter);
 
 // mount routes
 const ordersRouter = require('./routes/orders');
